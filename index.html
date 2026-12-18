@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<meta name="description" content="Interactive operating systems memory allocation simulator for First Fit, Best Fit and Worst Fit algorithms.">
+<title>Memoria — Memory Allocation Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080d1c;--panel:#101a30;--panel2:#0c1427;--line:#263653;--text:#edf3ff;--muted:#91a2c2;--cyan:#63e6d2;--blue:#7da7ff;--violet:#a78bfa;--red:#ff8194;--green:#75e5b5;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% -10%,#1d3560 0,transparent 38%),radial-gradient(ellipse at 100% 0,#27204c 0,transparent 32%),var(--bg);color:var(--text);font:15px Manrope,Arial,sans-serif}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1240px;margin:auto;padding:28px 24px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#071322;font-weight:900;font-size:20px;box-shadow:0 8px 24px #63e6d244}
+.pill{border:1px solid #314260;background:#111d34;color:#b8c7e2;border-radius:999px;padding:8px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.045em;margin:0;max-width:720px}
+.hero p{color:var(--muted);line-height:1.7;max-width:650px;margin:14px 0 0}
+.hero-chip{white-space:nowrap;color:#c7d4ed;border:1px solid #34486b;background:#101a30;border-radius:14px;padding:12px 15px;font-size:13px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:linear-gradient(155deg,#121f38ed,#0e172bed);border:1px solid #2a3b5b;border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h2{font-size:16px;letter-spacing:-.02em;margin:0}
+.kicker{color:var(--muted);font-size:12px}
+label{display:block;color:#c0cde3;font-size:12px;font-weight:700;margin:17px 0 8px}
+select,textarea{width:100%;border:1px solid #35496b;border-radius:12px;background:#091326;color:var(--text);padding:12px 13px;outline:none;transition:border .2s,box-shadow .2s}
+select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e6d21c}
+textarea{min-height:82px;resize:vertical;line-height:1.6;font-family:'DM Mono',monospace;font-size:13px}
+.hint{font-size:11px;color:#7587a8;margin-top:6px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.btn{border:1px solid transparent;border-radius:11px;padding:11px 14px;font-size:12px;font-weight:800;transition:transform .18s,filter .18s,border .18s}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:linear-gradient(120deg,var(--cyan),#8fe9c1);color:#06221f;box-shadow:0 8px 22px #63e6d222}
+.secondary{background:#1a2945;color:#dce7fa;border-color:#344969}
+.ghost{background:transparent;color:#aebfdb;border-color:#344969}
+.rule{margin-top:18px;padding:13px 14px;border:1px solid #2a4260;border-radius:12px;background:#0b162b;color:#9fb1d0;font-size:12px;line-height:1.65}
+.rule strong{display:block;color:var(--cyan);font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:20px}
+.stat{padding:15px;border:1px solid #293b5b;border-radius:15px;background:linear-gradient(145deg,#14233d,#0d172b)}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:9px}
+.stat strong{font-size:27px;letter-spacing:-.04em;font-family:'DM Mono',monospace}
+.stat .accent{color:var(--cyan)}.stat .good{color:var(--green)}.stat .warn{color:var(--red)}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 13px}
+.section-title h2{font-size:15px}
+.section-title span{font-size:11px;color:var(--muted)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.block{padding:14px;border:1px solid #2b3e60;border-radius:14px;background:#0a1428;position:relative;overflow:hidden;transition:border .2s,transform .2s}
+.block.active{border-color:var(--cyan);box-shadow:0 0 0 2px #63e6d21c,0 10px 25px #0003;transform:translateY(-2px)}
+.block.used{background:linear-gradient(150deg,#10283a,#0a1729)}
+.block-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.block-name{font-size:11px;font-weight:800;color:#c9d8f1;letter-spacing:.1em}
+.block-state{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#7588a8}
+.block b{font-family:'DM Mono',monospace;font-size:22px;display:block;letter-spacing:-.04em}
+.block .sub{font-size:10px;color:#8092b2;margin-top:4px}
+.bar{height:7px;background:#273955;border-radius:99px;margin-top:14px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .35s}
+.log{min-height:112px;border:1px solid #293c5c;border-radius:14px;background:#091426;padding:16px;color:#b7c7e2;font-size:12px;line-height:1.85;overflow-wrap:anywhere}
+.log b{color:#f1f6ff}.ok{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+.log .checked{color:#8fa5ca}
+.sim-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #263653;font-size:12px}
+th{font-size:10px;color:#879abb;text-transform:uppercase;letter-spacing:.1em}
+td{color:#d6e1f4}
+tbody tr:last-child td{border-bottom:0}
+.status{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800}
+.status.done{background:#123c35;color:#7ce6ba}.status.fail{background:#45232f;color:#ff9bab}.status.pending{background:#26334a;color:#9aaccb}
+.results-card{margin-top:18px}
+.empty{text-align:center;color:#7f91b1;padding:25px!important}
+.footer{display:flex;justify-content:space-between;gap:12px;color:#6e80a2;font-size:11px;margin-top:25px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#172a43;border:1px solid #3c587c;color:#e7f0ff;padding:11px 16px;border-radius:12px;font-size:12px;transition:.25s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-chip{white-space:normal}.topbar{margin-bottom:30px}}
+@media(max-width:520px){.shell{padding:18px 13px 36px}.card{padding:17px;border-radius:16px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:22px}.blocks{grid-template-columns:repeat(2,minmax(0,1fr))}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><span>MEMORIA <span style="color:#8295b8;font-weight:500">/ OS LAB</span></span></div>
+    <div class="pill">Operating Systems · Interactive Lab</div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Memory management simulator</p>
+      <h1>Allocate smarter.<br><span style="background:linear-gradient(90deg,#70e6d4,#8caaff,#b49aff);-webkit-background-clip:text;background-clip:text;color:transparent">Understand every fit.</span></h1>
+      <p>Explore how contiguous memory allocation works. Run First Fit, Best Fit, and Worst Fit step by step, then inspect how each process is assigned to available memory.</p>
+    </div>
+    <div class="hero-chip">● Live simulation <span style="color:#7c8eae"> &nbsp;|&nbsp; KB units</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="card-head"><h2>Simulation setup</h2><span class="kicker">01 / INPUT</span></div>
+      <label for="algorithm">Allocation strategy</label>
+      <select id="algorithm" onchange="algorithmChanged()">
+        <option value="first">First Fit</option><option value="best">Best Fit</option><option value="worst">Worst Fit</option>
+      </select>
+      <label for="blocks">Memory blocks <span style="color:#778bad;font-weight:500">(KB)</span></label>
+      <textarea id="blocks" spellcheck="false">100, 500, 200, 300, 600</textarea>
+      <div class="hint">Enter positive whole numbers, separated by commas.</div>
+      <label for="processes">Process sizes <span style="color:#778bad;font-weight:500">(KB)</span></label>
+      <textarea id="processes" spellcheck="false">212, 417, 112, 426</textarea>
+      <div class="hint">Each process is allocated in the order listed.</div>
+      <div class="actions">
+        <button class="btn primary" onclick="start()">▶ &nbsp;Start simulation</button>
+        <button class="btn secondary" onclick="sample()">Load sample</button>
+      </div>
+      <div class="rule" id="rule"><strong>How it works</strong>First Fit checks blocks from B1 onwards and uses the first block that can fit the process. Remaining space is updated.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Live memory monitor</h2><span class="kicker">02 / VISUALIZATION</span></div>
+      <div class="stats">
+        <div class="stat"><small>Total processes</small><strong id="total">4</strong></div>
+        <div class="stat"><small>Allocated</small><strong class="good" id="allocated">0</strong></div>
+        <div class="stat"><small>Not allocated</small><strong class="warn" id="failed">0</strong></div>
+      </div>
+      <div class="section-title"><h2>Memory blocks</h2><span id="memoryLabel">Remaining capacity per block</span></div>
+      <div id="blockView" class="blocks"></div>
+      <div class="section-title"><h2>Step-by-step trace</h2><span id="stepLabel">Waiting to start</span></div>
+      <div id="log" class="log">Choose an allocation strategy and start the simulation to see how each process is placed.</div>
+      <div class="sim-actions">
+        <button class="btn primary" id="next" onclick="step()" disabled>Next step &nbsp;→</button>
+        <button class="btn secondary" id="all" onclick="runAll()" disabled>Run all</button>
+        <button class="btn ghost" id="reset" onclick="reset()" disabled>↺ Reset</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="card results-card">
+    <div class="card-head"><h2>Allocation results</h2><span class="kicker">03 / PROCESS TABLE</span></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Process</th><th>Process size</th><th>Allocated block</th><th>Result</th></tr></thead>
+      <tbody id="result"><tr><td colspan="4" class="empty">Your simulation results will appear here.</td></tr></tbody></table>
+    </div>
+  </section>
+  <footer class="footer"><span>MEMORIA · Contiguous Memory Allocation</span><span>First Fit&nbsp; · &nbsp;Best Fit&nbsp; · &nbsp;Worst Fit</span></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+let original=[],mem=[],proc=[],alloc=[],idx=0,active=-1,running=false,started=false;
+const rules={
+ first:"First Fit checks blocks from B1 onwards and uses the first block that can fit the process. Remaining space is updated.",
+ best:"Best Fit scans all blocks and chooses the smallest block that can fit the process, leaving the least unused space in that block.",
+ worst:"Worst Fit scans all blocks and chooses the largest block that can fit the process, leaving the largest possible remaining block."
+};
+function algorithmChanged(){document.getElementById('rule').innerHTML='<strong>How it works</strong>'+rules[document.getElementById('algorithm').value];}
+function nums(id){
+ const values=document.getElementById(id).value.split(/[ ,\n\t]+/).filter(Boolean);
+ if(!values.length||values.some(x=>!/^\d+$/.test(x)||Number(x)<=0))throw Error("Enter positive whole numbers separated by commas.");
+ return values.map(Number);
+}
+function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
+function draw(){
+ document.getElementById('blockView').innerHTML=mem.map((value,i)=>{
+  const used=original[i]-value,percent=used/original[i]*100;
+  return `<div class="block ${active===i?'active':''} ${used?'used':''}">
+   <div class="block-top"><span class="block-name">BLOCK 0${i+1}</span><span class="block-state">${value===0?'Full':used?'In use':'Free'}</span></div>
+   <b>${value.toLocaleString()} <span style="font-size:11px;color:#8fa4c7">KB</span></b>
+   <div class="sub">of ${original[i].toLocaleString()} KB available initially</div>
+   <div class="bar"><span style="width:${percent}%"></span></div>
+  </div>`;
+ }).join('');
+}
+function results(){
+ const done=alloc.slice(0,idx);
+ document.getElementById('result').innerHTML=proc.map((value,i)=>{
+  const state=alloc[i]===null?'pending':alloc[i]<0?'fail':'done';
+  const label=state==='pending'?'Pending':state==='fail'?'Not allocated':'Allocated';
+  return `<tr><td><b>P${i+1}</b></td><td>${value.toLocaleString()} KB</td><td>${alloc[i]===null||alloc[i]<0?'—':'B'+(alloc[i]+1)}</td><td><span class="status ${state}">${label}</span></td></tr>`;
+ }).join('');
+ document.getElementById('total').textContent=proc.length;
+ document.getElementById('allocated').textContent=done.filter(x=>x>=0).length;
+ document.getElementById('failed').textContent=done.filter(x=>x<0).length;
+ document.getElementById('stepLabel').textContent=idx>=proc.length&&started?'Simulation complete':started?`Process ${idx+1} of ${proc.length}`:'Waiting to start';
+}
+function start(){
+ try{original=nums('blocks');proc=nums('processes');}
+ catch(error){toast(error.message);return;}
+ mem=[...original];alloc=Array(proc.length).fill(null);idx=0;active=-1;running=true;started=true;
+ document.getElementById('next').disabled=false;document.getElementById('all').disabled=false;document.getElementById('reset').disabled=false;
+ document.getElementById('log').textContent='Ready. Click “Next step” to allocate process P1.';
+ draw();results();toast('Simulation initialized');
+}
+function step(){
+ if(!running)return;
+ const processSize=proc[idx],algorithm=document.getElementById('algorithm').value;
+ let selected=-1;const checked=[];
+ for(let k=0;k<mem.length;k++){
+  const fits=mem[k]>=processSize;
+  checked.push(`B${k+1} (${mem[k]} KB ${fits?'✓ fits':'— too small'})`);
+  if(!fits)continue;
+  if(algorithm==='first'){selected=k;break;}
+  if(selected===-1||(algorithm==='best'&&mem[k]<mem[selected])||(algorithm==='worst'&&mem[k]>mem[selected]))selected=k;
+ }
+ active=selected;
+ if(selected>=0){
+  const before=mem[selected];mem[selected]-=processSize;alloc[idx]=selected;
+  const descriptions={first:`the first suitable block, B${selected+1}`,best:`the smallest suitable block, B${selected+1}`,worst:`the largest suitable block, B${selected+1}`};
+  document.getElementById('log').innerHTML=`<b>P${idx+1} · ${processSize} KB</b><br><span class="checked">Checked: ${checked.join(' → ')}</span><br><span class="ok">✓ Allocated to ${descriptions[algorithm]}.</span><br>Remaining capacity: ${before} − ${processSize} = <b>${mem[selected]} KB</b>.`;
+ }else{
+  alloc[idx]=-1;
+  document.getElementById('log').innerHTML=`<b>P${idx+1} · ${processSize} KB</b><br><span class="checked">Checked: ${checked.join(' → ')}</span><br><span class="bad">✕ No suitable block. Process not allocated.</span>`;
+ }
+ idx++;draw();results();
+ if(idx>=proc.length){running=false;document.getElementById('next').disabled=true;document.getElementById('all').disabled=true;document.getElementById('log').innerHTML+='<br><br><b>✓ Simulation complete.</b>';}
+}
+function runAll(){while(running)step();}
+function reset(){
+ if(!original.length)return;
+ mem=[...original];alloc=Array(proc.length).fill(null);idx=0;active=-1;running=true;
+ document.getElementById('next').disabled=false;document.getElementById('all').disabled=false;
+ document.getElementById('log').textContent='Reset complete. Click “Next step” to begin again.';
+ draw();results();
+}
+function sample(){
+ document.getElementById('blocks').value='100, 500, 200, 300, 600';
+ document.getElementById('processes').value='212, 417, 112, 426';
+ toast('Sample values loaded');
+}
+algorithmChanged();start();
+</script>
+</body>
+</html>
